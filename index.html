@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>春节生存守则：归乡列车 | Spring Festival Protocol</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Share+Tech+Mono&family=ZCOOL+XiaoWei&display=swap');
+
+:root {
+  --blood:#8b0000;
+  --blood-bright:#ff0000;
+  --gold:#ffd700;
+  --gold-dim:#8b7355;
+  --rot:#2d1b1b;
+  --mold:#1a2e1a;
+  --glitch:#0ff;
+  --void:#050505;
+  --paper:#f5f5dc;
+}
+
+* { 
+  margin:0; padding:0; box-sizing:border-box; 
+  -webkit-tap-highlight-color:transparent; 
+  user-select:none;
+  font-family:'Noto Serif SC',serif;
+}
+
+html,body {
+  width:100%;height:100%;
+  background:var(--void);
+  color:#e0e0e0;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ===== 音频可视化层 ===== */
+#audio-visualizer {
+  position:fixed;
+  bottom:0;left:0;
+  width:100%;height:100px;
+  pointer-events:none;
+  z-index:9998;
+  opacity:0.3;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:2px;
+  padding:0 20px;
+}
+
+.audio-bar {
+  width:4px;
+  background:linear-gradient(to top,var(--blood),var(--gold));
+  transition:height 0.1s ease;
+  border-radius:2px 2px 0 0;
+}
+
+/* ===== 全局特效层 ===== */
+#static-overlay {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.1),
+    rgba(0,0,0,0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events:none;
+  z-index:9999;
+  animation:static 0.1s infinite;
+  opacity:0.4;
+}
+
+#vignette {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(circle at center,transparent 0%,rgba(0,0,0,0.8) 100%);
+  pointer-events:none;
+  z-index:9997;
+}
+
+@keyframes static {
+  0%{transform:translateY(0);}
+  100%{transform:translateY(2px);}
+}
+
+/* ===== 启动序列 ===== */
+#boot-sequence {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:#000;
+  z-index:10000;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:5vw;
+  font-family:'Share Tech Mono',monospace;
+  color:#0f0;
+  font-size:14px;
+  line-height:1.8;
+  overflow:hidden;
+}
+
+#boot-sequence.hidden { 
+  animation:fadeOut 0.5s forwards;
+  pointer-events:none;
+}
+
+@keyframes fadeOut {
+  to{opacity:0;}
+}
+
+.boot-line {
+  opacity:0;
+  animation:typeIn 0.3s forwards;
+  margin:2px 0;
+  position:relative;
+  padding-left:20px;
+}
+
+.boot-line::before {
+  content:'>';
+  position:absolute;
+  left:0;
+  color:#0f0;
+}
+
+.boot-line.error { color:#f00; }
+.boot-line.warning { color:#ff0; }
+.boot-line.success { color:#0ff; }
+
+.boot-line.glitch {
+  animation:glitchText 0.2s infinite;
+}
+
+@keyframes typeIn {
+  to{opacity:1;}
+}
+
+@keyframes glitchText {
+  0%,100%{transform:translate(0);opacity:1;}
+  20%{transform:translate(-2px,1px);opacity:0.8;}
+  40%{transform:translate(2px,-1px);opacity:1;}
+  60%{transform:translate(-1px,2px);opacity:0.9;}
+  80%{transform:translate(1px,-2px);opacity:1;}
+}
+
+.boot-cursor {
+  display:inline-block;
+  width:10px;height:18px;
+  background:#0f0;
+  animation:blink 0.5s infinite;
+  vertical-align:middle;
+  margin-left:5px;
+}
+
+@keyframes blink {
+  0%,100%{opacity:1;}
+  50%{opacity:0;}
+}
+
+/* ===== 主菜单 ===== */
+#main-menu {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at center,#1a0000 0%,#000 70%);
+  z-index:1000;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+#main-menu.active { display:flex; }
+
+/* 灯笼群 */
+.lanterns-container {
+  position:absolute;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+}
+
+.lantern {
+  position:absolute;
+  width:80px;height:100px;
+  animation:sway 6s ease-in-out infinite;
+  filter:drop-shadow(0 0 20px rgba(139,0,0,0.6));
+}
+
+.lantern-body {
+  width:100%;height:80%;
+  background:linear-gradient(180deg,#8b0000 0%,#4a0000 50%,#2a0000 100%);
+  border-radius:40px 40px 10px 10px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #ff0000;
+  box-shadow:inset 0 0 20px rgba(0,0,0,0.5),0 0 30px rgba(255,0,0,0.3);
+}
+
+.lantern-body::after {
+  content:'福';
+  font-family:'ZCOOL XiaoWei',serif;
+  font-size:36px;
+  color:var(--gold);
+  text-shadow:0 0 10px var(--gold),0 0 20px var(--gold);
+  animation:flicker 3s infinite;
+}
+
+.lantern-top,.lantern-bottom {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:30px;height:10px;
+  background:#4a0000;
+  border:1px solid #ff0000;
+}
+
+.lantern-top { top:-5px;border-radius:5px 5px 0 0; }
+.lantern-bottom { bottom:15px;border-radius:0 0 5px 5px; }
+
+.lantern-tassel {
+  position:absolute;
+  bottom:0;left:50%;
+  transform:translateX(-50%);
+  width:2px;height:20px;
+  background:var(--gold);
+  box-shadow:0 0 5px var(--gold);
+}
+
+.lantern:nth-child(1){top:5%;left:10%;animation-delay:0s;transform:scale(0.8);}
+.lantern:nth-child(2){top:8%;right:15%;animation-delay:1s;transform:scale(1.2);}
+.lantern:nth-child(3){top:20%;left:5%;animation-delay:2s;transform:scale(0.9);}
+.lantern:nth-child(4){top:15%;right:8%;animation-delay:0.5s;transform:scale(1.1);}
+.lantern:nth-child(5){bottom:30%;left:15%;animation-delay:1.5s;transform:scale(0.7);}
+.lantern:nth-child(6){bottom:25%;right:12%;animation-delay:2.5s;transform:scale(1.3);}
+
+@keyframes sway {
+  0%,100%{transform:rotate(-3deg) translateY(0);}
+  50%{transform:rotate(3deg) translateY(-10px);}
+}
+
+@keyframes flicker {
+  0%,100%{opacity:1;text-shadow:0 0 10px var(--gold),0 0 20px var(--gold);}
+  50%{opacity:0.8;text-shadow:0 0 5px var(--gold),0 0 10px var(--gold);}
+  52%{opacity:0.3;text-shadow:none;}
+  54%{opacity:1;text-shadow:0 0 10px var(--gold),0 0 20px var(--gold);}
+}
+
+/* 标题 */
+.menu-title-container {
+  text-align:center;
+  z-index:10;
+  margin-bottom:60px;
+  position:relative;
+}
+
+.menu-title {
+  font-size:clamp(36px,8vw,72px);
+  font-weight:900;
+  color:var(--blood);
+  text-shadow:
+    0 0 10px var(--blood),
+    0 0 20px var(--blood),
+    0 0 40px rgba(139,0,0,0.5),
+    3px 3px 0 #000;
+  font-family:'ZCOOL XiaoWei',serif;
+  letter-spacing:0.2em;
+  position:relative;
+  display:inline-block;
+}
+
+.menu-title::before,
+.menu-title::after {
+  content:'春节生存守则';
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  opacity:0.8;
+}
+
+.menu-title::before {
+  color:#0f0;
+  animation:glitch1 2s infinite linear alternate-reverse;
+  clip-path:polygon(0 0,100% 0,100% 45%,0 45%);
+}
+
+.menu-title::after {
+  color:#00f;
+  animation:glitch2 3s infinite linear alternate-reverse;
+  clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);
+}
+
+@keyframes glitch1 {
+  0%,100%{transform:translate(0);}
+  20%{transform:translate(-2px,2px);}
+  40%{transform:translate(2px,-2px);}
+  60%{transform:translate(-1px,1px);}
+  80%{transform:translate(1px,-1px);}
+}
+
+@keyframes glitch2 {
+  0%,100%{transform:translate(0);}
+  20%{transform:translate(2px,-2px);}
+  40%{transform:translate(-2px,2px);}
+  60%{transform:translate(1px,-1px);}
+  80%{transform:translate(-1px,1px);}
+}
+
+.menu-subtitle {
+  color:#666;
+  font-size:14px;
+  letter-spacing:0.5em;
+  margin-top:10px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.menu-version {
+  position:absolute;
+  top:20px;right:20px;
+  color:#333;
+  font-size:12px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+/* 菜单按钮 */
+.menu-buttons {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  z-index:10;
+  width:min(300px,80vw);
+}
+
+.menu-btn {
+  background:rgba(0,0,0,0.6);
+  border:2px solid #333;
+  color:#888;
+  padding:18px 40px;
+  font-size:16px;
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  font-family:'Noto Serif SC',serif;
+  position:relative;
+  overflow:hidden;
+  letter-spacing:0.2em;
+}
+
+.menu-btn::before {
+  content:'';position:absolute;
+  top:0;left:-100%;
+  width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,var(--blood),transparent);
+  transition:left 0.5s;
+  opacity:0.3;
+}
+
+.menu-btn:hover {
+  color:#fff;
+  border-color:var(--blood);
+  box-shadow:0 0 30px rgba(139,0,0,0.4),inset 0 0 20px rgba(139,0,0,0.1);
+  transform:translateX(5px);
+  letter-spacing:0.3em;
+}
+
+.menu-btn:hover::before {
+  left:100%;
+}
+
+.menu-btn.primary {
+  border-color:var(--blood);
+  color:var(--blood-bright);
+  background:rgba(139,0,0,0.1);
+}
+
+.menu-btn.primary:hover {
+  background:rgba(139,0,0,0.2);
+  box-shadow:0 0 40px rgba(255,0,0,0.6);
+}
+
+/* 警告文字 */
+.menu-warning {
+  position:absolute;
+  bottom:40px;
+  text-align:center;
+  color:#444;
+  font-size:12px;
+  line-height:2;
+  max-width:80%;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.menu-warning .highlight {
+  color:var(--blood);
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100%{opacity:1;}
+  50%{opacity:0.5;}
+}
+
+/* ===== 游戏主界面 ===== */
+#game-ui {
+  display:none;
+  width:100%;height:100%;
+  flex-direction:column;
+  position:relative;
+  background:var(--void);
+}
+
+#game-ui.active { display:flex; }
+
+/* 顶部状态栏 */
+#status-bar {
+  position:fixed;
+  top:0;left:0;width:100%;
+  background:linear-gradient(180deg,rgba(0,0,0,0.9) 0%,transparent 100%);
+  padding:15px 20px;
+  z-index:100;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:20px;
+  align-items:center;
+  border-bottom:1px solid #1a1a1a;
+}
+
+.status-block {
+  text-align:center;
+}
+
+.status-label {
+  font-size:10px;
+  color:#444;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:5px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.status-value {
+  font-size:28px;
+  font-weight:bold;
+  font-family:'Share Tech Mono',monospace;
+  position:relative;
+  display:inline-block;
+}
+
+.status-value.sanity { color:#0f0;text-shadow:0 0 10px #0f0; }
+.status-value.sanity.danger { color:#f00;text-shadow:0 0 10px #f00;animation:shake 0.5s infinite; }
+.status-value.sanity.warning { color:#ff0;text-shadow:0 0 10px #ff0; }
+
+.status-value.contamination { color:var(--blood);text-shadow:0 0 10px var(--blood); }
+.status-value.contamination.high { animation:pulse 1s infinite; }
+
+.status-value.time { color:var(--gold);text-shadow:0 0 10px var(--gold); }
+
+.status-bar-visual {
+  height:3px;
+  background:#111;
+  margin-top:8px;
+  position:relative;
+  overflow:hidden;
+  border-radius:2px;
+}
+
+.status-fill {
+  height:100%;
+  transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+}
+
+.status-fill::after {
+  content:'';position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);
+  animation:shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0%{transform:translateX(-100%);}
+  100%{transform:translateX(100%);}
+}
+
+@keyframes shake {
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-3px);}
+  75%{transform:translateX(3px);}
+}
+
+/* 规则告示牌 */
+#rule-board {
+  position:fixed;
+  top:80px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(139,0,0,0.15);
+  border:1px solid rgba(139,0,0,0.5);
+  padding:12px 24px;
+  font-size:13px;
+  color:#ff9999;
+  max-width:90%;
+  text-align:center;
+  z-index:90;
+  display:none;
+  backdrop-filter:blur(10px);
+  font-family:'Share Tech Mono',monospace;
+  letter-spacing:1px;
+  box-shadow:0 0 20px rgba(139,0,0,0.2);
+}
+
+#rule-board.active { 
+  display:block; 
+  animation:rulePulse 3s infinite;
+}
+
+@keyframes rulePulse {
+  0%,100%{border-color:rgba(139,0,0,0.5);box-shadow:0 0 20px rgba(139,0,0,0.2);}
+  50%{border-color:rgba(255,0,0,0.8);box-shadow:0 0 30px rgba(255,0,0,0.4);}
+}
+
+#rule-board::before {
+  content:'[当前规则]';
+  position:absolute;
+  top:-10px;left:10px;
+  background:#000;
+  padding:0 10px;
+  font-size:10px;
+  color:#666;
+}
+
+/* 主场景区 */
+#scene-container {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:120px 20px 40px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* 认知污染层 */
+#perception-layer {
+  position:absolute;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1s;
+  z-index:5;
+}
+
+#perception-layer.level1 {
+  opacity:0.2;
+  background:radial-gradient(circle at 30% 70%,rgba(139,0,0,0.3) 0%,transparent 50%),
+             radial-gradient(circle at 70% 30%,rgba(139,0,0,0.2) 0%,transparent 40%);
+}
+
+#perception-layer.level2 {
+  opacity:0.4;
+  background:
+    repeating-linear-gradient(45deg,rgba(139,0,0,0.1) 0px,rgba(139,0,0,0.1) 10px,transparent 10px,transparent 20px),
+    radial-gradient(circle at center,transparent 0%,rgba(50,0,0,0.6) 100%);
+}
+
+#perception-layer.level3 {
+  opacity:0.6;
+  background:
+    repeating-linear-gradient(90deg,rgba(139,0,0,0.2) 0px,rgba(139,0,0,0.2) 1px,transparent 1px,transparent 10px),
+    repeating-linear-gradient(0deg,rgba(139,0,0,0.2) 0px,rgba(139,0,0,0.2) 1px,transparent 1px,transparent 10px),
+    radial-gradient(circle at center,rgba(139,0,0,0.3) 0%,transparent 70%);
+  animation:distort 4s infinite;
+}
+
+@keyframes distort {
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.02);}
+}
+
+/* 场景卡片 */
+.scene-wrapper {
+  width:100%;max-width:700px;
+  position:relative;
+  z-index:10;
+}
+
+.scene-card {
+  background:linear-gradient(180deg,#141414 0%,#0a0a0a 100%);
+  border:1px solid #2a2a2a;
+  border-radius:4px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8);
+}
+
+.scene-card::before {
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blood),transparent);
+  opacity:0.5;
+}
+
+.scene-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+  border-bottom:1px solid #1a1a1a;
+  background:rgba(0,0,0,0.3);
+}
+
+.scene-location {
+  font-size:12px;
+  color:#666;
+  letter-spacing:2px;
+  font-family:'Share Tech Mono',monospace;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.scene-location::before {
+  content:'◆';
+  color:var(--blood);
+}
+
+.scene-time {
+  font-family:'Share Tech Mono',monospace;
+  color:var(--gold-dim);
+  font-size:14px;
+  background:rgba(255,215,0,0.05);
+  padding:5px 12px;
+  border:1px solid rgba(255,215,0,0.2);
+  border-radius:3px;
+}
+
+/* 视觉展示区 */
+.scene-visual {
+  height:200px;
+  background:#0a0a0a;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-bottom:1px solid #1a1a1a;
+}
+
+.visual-content {
+  font-size:100px;
+  filter:grayscale(0.3) contrast(1.2);
+  transition:all 0.5s;
+  z-index:2;
+}
+
+.visual-content.glitch {
+  animation:visualGlitch 0.3s infinite;
+  filter:grayscale(0) contrast(1.5) brightness(1.2);
+}
+
+@keyframes visualGlitch {
+  0%,100%{transform:translate(0) scale(1);}
+  20%{transform:translate(-5px,3px) scale(1.05);}
+  40%{transform:translate(5px,-3px) scale(0.95);}
+  60%{transform:translate(-3px,5px) scale(1.02);}
+  80%{transform:translate(3px,-5px) scale(0.98);}
+}
+
+.visual-overlay {
+  position:absolute;
+  top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.2),
+    rgba(0,0,0,0.2) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events:none;
+  z-index:3;
+}
+
+.visual-scanline {
+  position:absolute;
+  top:0;left:0;width:100%;height:10px;
+  background:linear-gradient(to bottom,transparent,rgba(139,0,0,0.3),transparent);
+  animation:scan 3s linear infinite;
+  pointer-events:none;
+  z-index:4;
+}
+
+@keyframes scan {
+  0%{top:-10%;}
+  100%{top:110%;}
+}
+
+/* 文字描述区 */
+.scene-desc {
+  padding:30px;
+  font-size:16px;
+  line-height:2.2;
+  color:#bbb;
+  min-height:200px;
+}
+
+.scene-desc p {
+  margin-bottom:15px;
+  text-indent:2em;
+}
+
+.scene-desc .highlight {
+  color:#fff;
+  text-shadow:0 0 5px rgba(255,255,255,0.3);
+}
+
+.scene-desc .redacted {
+  background:#000;
+  color:#000;
+  padding:2px 6px;
+  cursor:help;
+  transition:all 0.3s;
+  border-bottom:1px dotted #333;
+}
+
+.scene-desc .redacted:hover,
+.scene-desc .redacted.revealed {
+  background:var(--blood);
+  color:#fff;
+  text-shadow:none;
+}
+
+.scene-desc .whisper {
+  color:#555;
+  font-style:italic;
+  font-size:0.95em;
+  display:block;
+  margin:10px 0;
+  padding-left:20px;
+  border-left:2px solid #333;
+}
+
+.scene-desc .glitch-text {
+  display:inline-block;
+  position:relative;
+}
+
+.scene-desc .glitch-text::before,
+.scene-desc .glitch-text::after {
+  content:attr(data-text);
+  position:absolute;
+  top:0;left:0;
+  opacity:0.8;
+}
+
+.scene-desc .glitch-text::before {
+  color:#0f0;
+  animation:glitch1 2s infinite;
+  clip-path:polygon(0 0,100% 0,100% 45%,0 45%);
+}
+
+.scene-desc .glitch-text::after {
+  color:#00f;
+  animation:glitch2 3s infinite;
+  clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);
+}
+
+/* 规则警告框 */
+.rule-alert-box {
+  margin:20px 30px;
+  padding:20px;
+  background:rgba(139,0,0,0.1);
+  border-left:4px solid var(--blood);
+  display:none;
+  position:relative;
+}
+
+.rule-alert-box.active {
+  display:block;
+  animation:slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+  from{transform:translateX(-20px);opacity:0;}
+  to{transform:translateX(0);opacity:1;}
+}
+
+.rule-alert-box::before {
+  content:'!';
+  position:absolute;
+  top:10px;right:10px;
+  color:var(--blood);
+  font-size:24px;
+  font-weight:bold;
+  opacity:0.3;
+}
+
+.rule-number {
+  color:var(--blood);
+  font-weight:bold;
+  margin-bottom:8px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+}
+
+.rule-content {
+  color:#ff9999;
+  font-size:14px;
+  line-height:1.8;
+}
+
+/* 选择区 */
+.choices-wrapper {
+  padding:0 30px 30px;
+}
+
+.choices-container {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.choice-card {
+  background:#111;
+  border:1px solid #333;
+  padding:25px 20px;
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+  overflow:hidden;
+}
+
+.choice-card::before {
+  content:'';position:absolute;
+  top:0;left:0;width:4px;height:100%;
+  background:transparent;
+  transition:all 0.3s;
+}
+
+.choice-card:hover {
+  background:#1a1a1a;
+  border-color:#444;
+  transform:translateY(-2px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+
+.choice-card:hover::before {
+  background:var(--gold);
+}
+
+.choice-card.danger {
+  border-color:rgba(139,0,0,0.5);
+}
+
+.choice-card.danger::before {
+  background:var(--blood);
+}
+
+.choice-card.danger:hover {
+  border-color:var(--blood);
+  background:rgba(139,0,0,0.05);
+  box-shadow:0 10px 30px rgba(139,0,0,0.2);
+}
+
+.choice-card.disabled {
+  opacity:0.3;
+  pointer-events:none;
+}
+
+.choice-icon {
+  font-size:28px;
+  margin-bottom:12px;
+  display:block;
+}
+
+.choice-title {
+  font-size:16px;
+  font-weight:bold;
+  color:#ddd;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.choice-consequence {
+  font-size:12px;
+  color:#666;
+  line-height:1.6;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.choice-consequence .stat {
+  display:inline-block;
+  margin-right:10px;
+}
+
+.choice-consequence .stat.negative { color:#f44; }
+.choice-consequence .stat.positive { color:#4f4; }
+
+/* 结果展示 */
+.result-display {
+  padding:30px;
+  display:none;
+}
+
+.result-display.active {
+  display:block;
+  animation:fadeIn 0.5s;
+}
+
+.result-action {
+  color:var(--gold);
+  font-size:14px;
+  margin-bottom:15px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.result-text {
+  color:#ccc;
+  line-height:2;
+  margin-bottom:20px;
+  font-size:15px;
+}
+
+.result-stats {
+  display:flex;
+  gap:20px;
+  font-size:12px;
+  color:#666;
+  font-family:'Share Tech Mono',monospace;
+  padding-top:15px;
+  border-top:1px solid #222;
+}
+
+/* 疯狂模式覆盖 */
+#madness-overlay {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+  z-index:50;
+  display:none;
+  mix-blend-mode:overlay;
+}
+
+#madness-overlay.active {
+  display:block;
+  animation:madness 0.2s infinite;
+  background:radial-gradient(circle at 50% 50%,rgba(139,0,0,0.3),transparent);
+}
+
+@keyframes madness {
+  0%{filter:hue-rotate(0deg) contrast(1) saturate(1);}
+  50%{filter:hue-rotate(180deg) contrast(2) saturate(2);}
+  100%{filter:hue-rotate(360deg) contrast(1) saturate(1);}
+}
+
+/* 血滴效果 */
+.blood-drop {
+  position:fixed;
+  color:var(--blood);
+  font-size:20px;
+  pointer-events:none;
+  z-index:9998;
+  animation:drip 3s linear forwards;
+  text-shadow:0 0 10px var(--blood);
+}
+
+@keyframes drip {
+  0%{transform:translateY(0) scale(1);opacity:1;}
+  100%{transform:translateY(100vh) scale(0.5);opacity:0;}
+}
+
+/* 结局画面 */
+#ending-screen {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:#000;
+  z-index:2000;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:40px;
+  text-align:center;
+  overflow:hidden;
+}
+
+#ending-screen.active { display:flex; }
+
+.ending-scanlines {
+  position:absolute;
+  top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.5),
+    rgba(0,0,0,0.5) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  pointer-events:none;
+  z-index:1;
+}
+
+.ending-content {
+  position:relative;
+  z-index:2;
+  max-width:600px;
+}
+
+.ending-code {
+  font-family:'Share Tech Mono',monospace;
+  color:#333;
+  font-size:12px;
+  letter-spacing:4px;
+  margin-bottom:30px;
+}
+
+.ending-icon {
+  font-size:80px;
+  margin-bottom:20px;
+  filter:drop-shadow(0 0 20px currentColor);
+}
+
+.ending-title {
+  font-size:48px;
+  font-weight:900;
+  color:var(--blood);
+  margin-bottom:30px;
+  font-family:'ZCOOL XiaoWei',serif;
+  text-shadow:0 0 20px var(--blood);
+  letter-spacing:0.2em;
+}
+
+.ending-desc {
+  color:#888;
+  font-size:16px;
+  line-height:2.2;
+  margin-bottom:40px;
+}
+
+.ending-desc .reveal {
+  color:#fff;
+  text-shadow:0 0 10px rgba(255,255,255,0.3);
+}
+
+.ending-stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:30px;
+  margin-bottom:40px;
+  padding:30px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid #222;
+}
+
+.ending-stat {
+  text-align:center;
+}
+
+.ending-stat-label {
+  font-size:11px;
+  color:#444;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:10px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.ending-stat-value {
+  font-size:32px;
+  color:#666;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.ending-stat-value.highlight {
+  color:var(--blood);
+  text-shadow:0 0 10px var(--blood);
+}
+
+.restart-btn {
+  background:transparent;
+  border:2px solid #333;
+  color:#666;
+  padding:18px 50px;
+  font-size:16px;
+  cursor:pointer;
+  transition:all 0.3s;
+  font-family:'Noto Serif SC',serif;
+  letter-spacing:0.2em;
+  position:relative;
+  overflow:hidden;
+}
+
+.restart-btn:hover {
+  border-color:var(--blood);
+  color:var(--blood);
+  box-shadow:0 0 30px rgba(139,0,0,0.3);
+  letter-spacing:0.3em;
+}
+
+/* 规则书模态框 */
+#rulebook-modal {
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.95);
+  z-index:3000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+#rulebook-modal.active { display:flex; }
+
+.rulebook {
+  background:var(--paper);
+  color:#222;
+  max-width:500px;
+  width:100%;
+  max-height:80vh;
+  overflow-y:auto;
+  padding:40px;
+  position:relative;
+  box-shadow:0 0 50px rgba(0,0,0,0.8);
+  font-family:'Noto Serif SC',serif;
+}
+
+.rulebook::before {
+  content:'';position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+  pointer-events:none;
+  opacity:0.5;
+}
+
+.rulebook-title {
+  font-size:24px;
+  font-weight:bold;
+  text-align:center;
+  margin-bottom:30px;
+  padding-bottom:20px;
+  border-bottom:2px solid #222;
+  color:var(--blood);
+}
+
+.rulebook-rule {
+  margin-bottom:25px;
+  padding-bottom:25px;
+  border-bottom:1px dashed #ccc;
+}
+
+.rulebook-rule:last-child {
+  border-bottom:none;
+}
+
+.rule-number-large {
+  font-size:36px;
+  font-weight:bold;
+  color:#ddd;
+  float:left;
+  margin-right:15px;
+  line-height:1;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.rule-content-large {
+  font-size:15px;
+  line-height:1.8;
+  color:#333;
+}
+
+.rule-violation {
+  margin-top:10px;
+  font-size:12px;
+  color:var(--blood);
+  font-style:italic;
+}
+
+.close-rulebook {
+  position:absolute;
+  top:20px;right:20px;
+  background:none;
+  border:none;
+  font-size:24px;
+  cursor:pointer;
+  color:#666;
+  transition:color 0.3s;
+}
+
+.close-rulebook:hover {
+  color:var(--blood);
+}
+
+/* 响应式 */
+@media (max-width:600px){
+  .choices-container { grid-template-columns:1fr; }
+  .scene-visual { height:150px; }
+  .visual-content { font-size:60px; }
+  .menu-title { font-size:32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 音频可视化 -->
+<div id="audio-visualizer"></div>
+
+<!-- 特效层 -->
+<div id="static-overlay"></div>
+<div id="vignette"></div>
+<div id="madness-overlay"></div>
+
+<!-- 启动序列 -->
+<div id="boot-sequence">
+  <div class="boot-line" style="animation-delay:0.2s">> 正在初始化神经链接...</div>
+  <div class="boot-line" style="animation-delay:0.6s">> 加载春节协议 v2.0.25...</div>
+  <div class="boot-line warning" style="animation-delay:1.0s">> 警告：检测到认知危害模因</div>
+  <div class="boot-line error glitch" style="animation-delay:1.4s">> 不要不要相信他们的话</div>
+  <div class="boot-line" style="animation-delay:1.8s">> 正在重建现实锚点...</div>
+  <div class="boot-line success" style="animation-delay:2.2s">> 同步率：72%</div>
+  <div class="boot-line" style="animation-delay:2.6s">> 生成生存守则...</div>
+  <div class="boot-line error" style="animation-delay:3.0s">> 错误：守则条目超出安全阈值</div>
+  <div class="boot-line" style="animation-delay:3.4s">> 强制继续...</div>
+  <div class="boot-line success" style="animation-delay:3.8s">> 系统就绪<span class="boot-cursor"></span></div>
+  <div class="boot-line" style="animation-delay:4.2s;cursor:pointer;color:#0ff;" onclick="finishBoot()">> [点击任意处进入]</div>
+</div>
+
+<!-- 主菜单 -->
+<div id="main-menu">
+  <div class="lanterns-container">
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+    <div class="lantern"><div class="lantern-top"></div><div class="lantern-body"></div><div class="lantern-bottom"></div><div class="lantern-tassel"></div></div>
+  </div>
+  
+  <div class="menu-version">BUILD 2025.01.28</div>
+  
+  <div class="menu-title-container">
+    <div class="menu-title">春节生存守则</div>
+    <div class="menu-subtitle">SPRING FESTIVAL PROTOCOL</div>
+  </div>
+  
+  <div class="menu-buttons">
+    <button class="menu-btn primary" onclick="startGame()">开始生存</button>
+    <button class="menu-btn" onclick="showRulebook()">查看守则</button>
+    <button class="menu-btn" onclick="showEndings()">结局档案</button>
+  </div>
+  
+  <div class="menu-warning">
+    <span class="highlight">警告</span>：本程序包含认知危害内容<br>
+    检测到模因污染风险 | 建议SAN值高于50时运行<br>
+    如出现<span style="color:var(--blood)">幻觉</span>、<span style="color:var(--blood)">耳鸣</span>或<span style="color:var(--blood)">记忆错乱</span>，请立即终止程序
+  </div>
+</div>
+
+<!-- 游戏主界面 -->
+<div id="game-ui">
+  <div id="status-bar">
+    <div class="status-block">
+      <div class="status-label">认知稳定度 / SANITY</div>
+      <div class="status-value sanity" id="sanity-display">100</div>
+      <div class="status-bar-visual"><div class="status-fill" id="sanity-bar" style="width:100%;background:#0f0;"></div></div>
+    </div>
+    
+    <div class="status-block" style="transform:scale(1.1);">
+      <div class="status-label" style="color:var(--blood);">污染度 / CONTAMINATION</div>
+      <div class="status-value contamination" id="contamination-display">0%</div>
+      <div class="status-bar-visual" style="background:#1a0000;"><div class="status-fill" id="contamination-bar" style="width:0%;background:var(--blood);"></div></div>
+    </div>
+    
+    <div class="status-block">
+      <div class="status-label">时间 / TIME</div>
+      <div class="status-value time" id="time-display">D-3 08:00</div>
+      <div class="status-bar-visual"><div class="status-fill" style="width:100%;background:var(--gold);"></div></div>
+    </div>
+  </div>
+  
+  <div id="rule-board">
+    当前规则：<span id="active-rule">加载中...</span>
+  </div>
+  
+  <div id="scene-container">
+    <div id="perception-layer"></div>
+    
+    <div class="scene-wrapper">
+      <div class="scene-card" id="main-card">
+        <div class="scene-header">
+          <span class="scene-location" id="location-text">███火车站</span>
+          <span class="scene-time" id="time-text">08:00</span>
+        </div>
+        
+        <div class="scene-visual" id="scene-visual">
+          <div class="visual-content" id="visual-content">🚂</div>
+          <div class="visual-overlay"></div>
+          <div class="visual-scanline"></div>
+        </div>
+        
+        <div class="scene-desc" id="scene-desc">
+          <p>你站在检票口，手里攥着一张<span class="redacted">红色的车票</span>。</p>
+          <p>周围的人群面无表情，他们的脸似乎都在朝着你微笑，但当你仔细看时，那些笑容<span class="redacted">并没有到达眼底</span>。</p>
+          <p class="whisper">广播里在播放："欢迎回家...欢迎回家...欢迎回家..."但广播站里没有人。</p>
+        </div>
+        
+        <div class="rule-alert-box" id="rule-alert">
+          <div class="rule-number">RULE-01</div>
+          <div class="rule-content">如果有人问"什么时候回来的"，你必须回答"昨天刚回"，无论实际日期。</div>
+        </div>
+        
+        <div class="result-display" id="result-display">
+          <div class="result-action">> 执行动作：低头看手机</div>
+          <div class="result-text">你成功避开了第一次接触。但当你抬头时，发现所有人都停止了动作，正齐刷刷地看着你。</div>
+          <div class="result-stats">
+            <span class="stat negative">😵 SAN -5</span>
+            <span class="stat negative">🔴 污染 +5%</span>
+          </div>
+        </div>
+        
+        <div class="choices-wrapper">
+          <div class="choices-container" id="choices-container">
+            <button class="choice-card" onclick="makeChoice(0)" id="choice-0">
+              <span class="choice-icon">😐</span>
+              <div class="choice-title">低头看手机</div>
+              <div class="choice-consequence">
+                <span class="stat positive">避免接触</span>
+                <span class="stat negative">污染+5%</span>
+              </div>
+            </button>
+            <button class="choice-card danger" onclick="makeChoice(1)" id="choice-1">
+              <span class="choice-icon">👁️</span>
+              <div class="choice-title">寻找声音来源</div>
+              <div class="choice-consequence">
+                <span class="stat negative">SAN-15</span>
+                <span class="stat negative">污染+15%</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 规则书 -->
+<div id="rulebook-modal">
+  <div class="rulebook">
+    <button class="close-rulebook" onclick="closeRulebook()">×</button>
+    <div class="rulebook-title">春节生存守则</div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">01</div>
+      <div class="rule-content-large">
+        <strong>归乡谎言</strong><br>
+        如果有人问"什么时候回来的"，必须回答"昨天刚回"。<br>
+        <span class="rule-violation">违反后果：时间线错乱，被困在归乡列车上</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">02</div>
+      <div class="rule-content-large">
+        <strong>味觉剥夺</strong><br>
+        必须称赞饭菜好吃，即使你已经失去味觉。<br>
+        <span class="rule-violation">违反后果：被迫吃下"真正的食物"</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">03</div>
+      <div class="rule-content-large">
+        <strong>闭眼时限</strong><br>
+        凌晨三点前必须闭眼，无论听到什么声音。<br>
+        <span class="rule-violation">违反后果：看到"守夜人"的真实形态</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">04</div>
+      <div class="rule-content-large">
+        <strong>饺子献祭</strong><br>
+        必须吃掉至少一个自己包的饺子。<br>
+        <span class="rule-violation">违反后果：成为饺子馅的一部分</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">05</div>
+      <div class="rule-content-large">
+        <strong>数字禁忌</strong><br>
+        回答工资时，数字必须是"8"的倍数。<br>
+        <span class="rule-violation">违反后果：被纳入"家族账本"永久记录</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">06</div>
+      <div class="rule-content-large">
+        <strong>镜像回避</strong><br>
+        不要坐在背对镜子的位置。<br>
+        <span class="rule-violation">违反后果：与镜中的"亲戚"交换位置</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">07</div>
+      <div class="rule-content-large">
+        <strong>跪拜仪式</strong><br>
+        磕头时额头必须碰到地面。<br>
+        <span class="rule-violation">违反后果：祖先从照片中爬出</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">08</div>
+      <div class="rule-content-large">
+        <strong>光盘行动</strong><br>
+        必须吃完碗里的所有食物。<br>
+        <span class="rule-violation">违反后果：食物开始吃你</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">09</div>
+      <div class="rule-content-large">
+        <strong>红包契约</strong><br>
+        收到红包时必须当场拆开并道谢。<br>
+        <span class="rule-violation">违反后果：红包里的东西会找上你</span>
+      </div>
+    </div>
+    
+    <div class="rulebook-rule">
+      <div class="rule-number-large">10</div>
+      <div class="rule-content-large">
+        <strong>最终真相</strong><br>
+        当钟声敲响时，你必须相信自己还在火车上。<br>
+        <span class="rule-violation">违反后果：成为列车的一部分，永远循环</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 结局画面 -->
+<div id="ending-screen">
+  <div class="ending-scanlines"></div>
+  <div class="ending-content">
+    <div class="ending-code">ERROR_CODE: <span id="end-code">SANITY_ZERO</span></div>
+    <div class="ending-icon" id="end-icon">💀</div>
+    <div class="ending-title" id="end-title">认知崩溃</div>
+    <div class="ending-desc" id="end-desc">
+      你终于理解了<span class="reveal">真相</span>。<br>
+      春节从未结束。<br>
+      你一直在列车上，从未离开。
+    </div>
+    <div class="ending-stats">
+      <div class="ending-stat">
+        <div class="ending-stat-label">最终SAN值</div>
+        <div class="ending-stat-value" id="end-sanity">0</div>
+      </div>
+      <div class="ending-stat">
+        <div class="ending-stat-label">污染程度</div>
+        <div class="ending-stat-value highlight" id="end-contamination">100%</div>
+      </div>
+      <div class="ending-stat">
+        <div class="ending-stat-label">循环次数</div>
+        <div class="ending-stat-value" id="end-days">7</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="location.reload()">再次尝试逃脱</button>
+  </div>
+</div>
+
+<script>
+// ================== 音频系统 ==================
+const AudioSys = {
+  ctx:null,
+  enabled:false,
+  masterGain:null,
+  oscillators:[],
+  
+  init(){
+    if(this.ctx) return;
+    this.ctx = new(window.AudioContext||window.webkitAudioContext)();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0.3;
+    this.masterGain.connect(this.ctx.destination);
+    this.enabled = true;
+    this.startAmbient();
+    this.initVisualizer();
+  },
+  
+  // 环境音效 - 低频嗡鸣
+  startAmbient(){
+    if(!this.enabled) return;
+    
+    // 主低频
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 60;
+    
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.1;
+    
+    // LFO调制
+    const lfo = this.ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.1;
+    const lfoGain = this.ctx.createGain();
+    lfoGain.gain.value = 20;
+    
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    
+    osc.start();
+    lfo.start();
+    this.oscillators.push(osc, lfo);
+    
+    // 随机噪音
+    this.playStaticNoise();
+  },
+  
+  playStaticNoise(){
+    if(!this.enabled) return;
+    const bufferSize = 2 * this.ctx.sampleRate;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    
+    for(let i=0; i<bufferSize; i++){
+      data[i] = Math.random() * 2 - 1;
+    }
+    
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 400;
+    
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.02;
+    
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start();
+  },
+  
+  // UI点击音效
+  playClick(){
+    if(!this.enabled) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(400, this.ctx.currentTime + 0.1);
+    
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+    
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.1);
+  },
+  
+  // 危险音效
+  playDanger(){
+    if(!this.enabled) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.3);
+    
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+    
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.3);
+  },
+  
+  // 理智恢复音效
+  playRelief(){
+    if(!this.enabled) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(600, this.ctx.currentTime + 0.2);
+    
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+    
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.2);
+  },
+  
+  // 污染音效 - 不和谐音程
+  playContamination(){
+    if(!this.enabled) return;
+    [200, 207, 210].forEach((f, i) => {
+      setTimeout(() => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.value = f;
+        
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.05;
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+        
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.5);
+      }, i * 50);
+    });
+  },
+  
+  // 心跳音效
+  playHeartbeat(){
+    if(!this.enabled) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(40, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.2);
+    
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+    
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.2);
+    
+    // 第二拍
+    setTimeout(() => {
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = 35;
+      const gain2 = this.ctx.createGain();
+      gain2.gain.value = 0.15;
+      gain2.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+      osc2.connect(gain2);
+      gain2.connect(this.masterGain);
+      osc2.start();
+      osc2.stop(this.ctx.currentTime + 0.15);
+    }, 300);
+  },
+  
+  // 音频可视化
+  initVisualizer(){
+    const container = document.getElementById('audio-visualizer');
+    for(let i=0; i<50; i++){
+      const bar = document.createElement('div');
+      bar.className = 'audio-bar';
+      bar.style.height = '5px';
+      container.appendChild(bar);
+    }
+    
+    setInterval(() => {
+      if(!this.enabled) return;
+      const bars = document.querySelectorAll('.audio-bar');
+      bars.forEach((bar, i) => {
+        const height = Math.random() * 80 + 5;
+        bar.style.height = height + 'px';
+        const opacity = height / 100;
+        bar.style.opacity = opacity;
+      });
+    }, 100);
+  }
+};
+
+// ================== 游戏状态 ==================
+const State = {
+  sanity:100,
+  contamination:0,
+  day:-3,
+  hour:8,
+  sceneIndex:0,
+  flags:{},
+  history:[],
+  endings:JSON.parse(localStorage.getItem('sf_endings_v3')||'[]')
+};
+
+// ================== 扩展场景数据库 ==================
+const Scenes = [
+  // Day -3 (腊月二十八)
+  {
+    id:'station',
+    location:'███火车站',
+    visual:'🚂',
+    time:'08:00',
+    desc:`<p>你站在检票口，手里攥着一张<span class="redacted" onclick="reveal(this)">红色的车票</span>。票面上的日期是<span class="glitch-text" data-text="2025年1月28日">2025年1月28日</span>，但你记得你买的是昨天的票。</p>
+    <p>周围的人群面无表情，他们的脸似乎都在朝着你微笑，但当你仔细看时，那些笑容<span class="redacted" onclick="reveal(this)">并没有到达眼底</span>。</p>
+    <p class="whisper">广播里在播放："欢迎回家...欢迎回家...欢迎回家..."但广播站里没有人。声音是从地底下传来的。</p>`,
+    rule:'规则一：如果有人问"什么时候回来的"，必须回答"昨天刚回"',
+    choices:[
+      {
+        text:'😐 低头看手机', 
+        desc:'避免眼神接触', 
+        sanity:0, 
+        contamination:5, 
+        effect:'你成功避开了第一次接触。但当你抬头时，发现所有人都停止了动作，正齐刷刷地看着你。他们的头转动的角度超过了人类极限。',
+        next:'platform'
+      },
+      {
+        text:'👁️ 寻找声音来源', 
+        desc:'调查异常', 
+        sanity:-15, 
+        contamination:15, 
+        effect:'你走向广播站，门是锁着的。透过布满灰尘的玻璃，你看到麦克风上缠着一圈圈<span style="color:var(--blood)">黑色的头发</span>，还在蠕动。地板上有指甲刮擦的痕迹，从广播站一直延伸到你的脚下。',
+        danger:true,
+        next:'platform'
+      }
+    ]
+  },
+  
+  {
+    id:'platform',
+    location:'站台·异常列车',
+    visual:'🚃',
+    time:'08:30',
+    desc:`<p>K-2025次列车停靠在站台，车身是<span style="color:var(--blood)">暗红色</span>的，像是铁锈，又像是干涸的血。</p>
+    <p>你找到自己的座位，发现上面已经坐着一个人。那个人穿着你的衣服，有着你的面孔。当你走近时，他抬起头说："你终于来了，我等了<span class="glitch-text" data-text="七年">七年</span>。"</p>
+    <p class="whisper">列车员走过来检查车票，她的眼睛是纽扣做的，线头还挂在脸颊上。</p>`,
+    rule:'规则修订：不要与"另一个你"对视超过3秒',
+    choices:[
+      {
+        text:'💺 强行入座',
+        desc:'挤开那个"人"',
+        sanity:-20,
+        contamination:10,
+        effect:'你坐在了"他"的身上。触感像是坐在一滩泥里。当你再次看时，座位上只有一件你的外套，里面塞满了<span style="color:var(--blood)">头发</span>。',
+        danger:true,
+        next:'arrival'
+      },
+      {
+        text:'🚶 换车厢',
+        desc:'寻找空位',
+        sanity:-5,
+        contamination:5,
+        effect:'你走向下一节车厢，发现所有座位都坐着人，全都长着你的脸。他们同时转头看你，齐声说："坐啊，别客气。"',
+        next:'arrival'
+      }
+    ]
+  },
+  
+  {
+    id:'arrival',
+    location:'父母家·玄关',
+    visual:'🚪',
+    time:'12:00',
+    desc:`<p>门开了。妈妈站在门口，她的<span class="redacted" onclick="reveal(this)">脖子比平时长了一些</span>，但你告诉自己这是光线问题。</p>
+    <p>"回来啦？"她的声音从很远的地方传来，带着<span style="color:var(--blood)">回声</span>，"快进来，饭都做好了，就等你了。"</p>
+    <p>玄关处摆着三双拖鞋。一双爸爸的，一双妈妈的，还有<span class="redacted" onclick="reveal(this)">一双小的，红色的，绣着金鱼</span>。你不记得家里有第三个人。那双鞋是湿的，鞋尖朝着门，像是刚刚有人穿着它出去。</p>`,
+    rule:'规则二：必须称赞饭菜好吃，即使你没有味觉',
+    choices:[
+      {
+        text:'👟 询问第三双鞋',
+        desc:'违反规则',
+        sanity:-25,
+        contamination:25,
+        effect:'妈妈的头转了一百八十度，发出咔咔的声响："那是给你准备的呀，你不是...<span style="color:var(--blood)">一直住在这里吗</span>？"墙上出现了你的童年照片，但你记得你从未在这面墙前拍过照。照片里的你在笑，但眼睛被涂黑了。',
+        danger:true,
+        next:'lunch'
+      },
+      {
+        text:'🍚 直接吃饭',
+        desc:'遵守规则',
+        sanity:-5,
+        contamination:0,
+        effect:'饭菜摆在桌上，冒着热气。你夹起一块红烧肉放进嘴里，<span class="whisper">没有味道</span>。你笑着说"真好吃"，妈妈满意地笑了，她的牙齿太多，上下各有三排。',
+        next:'lunch'
+      }
+    ]
+  },
+  
+  {
+    id:'lunch',
+    location:'餐厅·无尽走廊',
+    visual:'🍽️',
+    time:'13:00',
+    desc:`<p>餐厅比你记忆中大得多。桌子延伸到黑暗中，看不到尽头。爸爸坐在主位，但他的<span style="color:var(--blood)">椅子是空的</span>，只有声音从那里传来。</p>
+    <p>"工作怎么样？"爸爸的声音问。你看向那个方向，只看到一团<span class="redacted" onclick="reveal(this)">人形的阴影</span>。</p>
+    <p class="whisper">妈妈给你盛汤，汤里有东西在游动。你仔细看，是一条<span style="color:var(--blood)">小金鱼</span>，和玄关那双鞋上绣的一模一样。</p>`,
+    rule:'规则三：喝汤时必须发出声音，表示满足',
+    choices:[
+      {
+        text:'🥣 大声喝汤',
+        desc:'完美扮演',
+        sanity:-10,
+        contamination:5,
+        effect:'你发出很大的吸溜声。汤里的金鱼停止了游动，翻起肚皮看着你。它的眼睛是<span style="color:var(--blood)">纽扣</span>做的。',
+        next:'room'
+      },
+      {
+        text:'🤢 偷偷倒掉',
+        desc:'暗中反抗',
+        sanity:-5,
+        contamination:15,
+        effect:'你把汤倒进盆栽里。植物瞬间枯萎了，发出<span class="whisper">尖叫</span>。妈妈转过头，她的脖子伸长到了你的面前："为什么不喝？是...<span style="color:var(--blood)">不够新鲜吗</span>？"',
+        danger:true,
+        next:'room'
+      }
+    ]
+  },
+  
+  {
+    id:'room',
+    location:'你的房间·时间胶囊',
+    visual:'🛏️',
+    time:'15:00',
+    desc:`<p>房间保持着二十年前的样子。墙上贴着已经褪色的周杰伦海报，但海报上的人脸被<span style="color:var(--blood)">划掉了</span>，写上了你的名字。</p>
+    <p>书桌上放着一本<span class="redacted" onclick="reveal(this)">日记</span>。你打开它，发现字迹是你的，但内容你不记得写过：</p>
+    <p style="margin-left:2em;color:#666;font-style:italic;">"腊月二十八，晴。他们又来了。我在床底下躲了三个小时，但他们知道我在哪里。<span style="color:var(--blood)">他们总是知道</span>。我听到了指甲刮擦木板的声音，从里面传来。床底下有人。是我。"</p>
+    <p class="whisper">床底下传来<span style="color:var(--blood)">呼吸声</span>。和你的频率一模一样。</p>`,
+    rule:'规则四：凌晨三点前必须闭眼，无论听到什么',
+    choices:[
+      {
+        text:'🔦 查看床底',
+        desc:'直面恐惧',
+        sanity:-35,
+        contamination:35,
+        effect:'你看到了...<span style="color:var(--blood)">你自己</span>。另一个你蜷缩在床底，抬起头，眼睛是漆黑的空洞："你终于来接替我了？我等了七年。现在轮到你了。"他伸出手，手指有六根。',
+        danger:true,
+        next:'night1'
+      },
+      {
+        text:'🛏️ 立即睡觉',
+        desc:'遵守规则',
+        sanity:5,
+        contamination:0,
+        effect:'你紧紧闭上眼睛，用被子蒙住头。刮擦声持续了一整夜，还有<span class="whisper">低语</span>："看看我...看看我..."但你活到了早上。床底的呼吸声在黎明时分停止了。',
+        next:'night1'
+      }
+    ]
+  },
+  
+  // Day -2 (腊月二十九)
+  {
+    id:'night1',
+    location:'凌晨·走廊',
+    visual:'🌙',
+    time:'03:00',
+    desc:`<p>你醒来上厕所。走廊的灯是<span style="color:var(--blood)">红色的</span>，投下长长的影子。</p>
+    <p>经过客厅时，你看到<span class="redacted" onclick="reveal(this)">四个人影</span>坐在黑暗中。他们围坐在茶几旁，但茶几上什么都没有。他们的头都朝着你，虽然看不清脸，但你知道他们在<span style="color:var(--blood)">微笑</span>。</p>
+    <p class="whisper">"来打麻将啊，"其中一个说，声音像你的妈妈，"三缺一，就等你了。"但那里有四个人影。</p>`,
+    rule:'规则五：不要数人数，不要问"第四个人是谁"',
+    choices:[
+      {
+        text:'🀄 加入牌局',
+        desc:'参与游戏',
+        sanity:-30,
+        contamination:25,
+        effect:'你坐在空位上。牌是<span style="color:var(--blood)">人皮</span>做的，摸起来温热。你赢了一把，对面的"人"从脸上撕下一块皮给你作为筹码。那张皮上有你的痣。',
+        danger:true,
+        next:'morning2'
+      },
+      {
+        text:'🏃 冲回房间',
+        desc:'逃跑',
+        sanity:-15,
+        contamination:15,
+        effect:'你跑回房间锁上门。门外传来<span style="color:var(--blood)">笑声</span>，还有指甲刮擦门板的声音："明天见，明天见，明天见..."重复了<span class="glitch-text" data-text="一百遍">一百遍</span>。',
+        next:'morning2'
+      }
+    ]
+  },
+  
+  {
+    id:'morning2',
+    location:'厨房·包饺子',
+    visual:'🥟',
+    time:'09:00',
+    desc:`<p>妈妈在包饺子。她的动作<span style="color:var(--blood)">太快了</span>，快到你几乎看不清她的手，只看到残影。</p>
+    <p>饺子在盘子里堆成了小山，但每一个都<span class="redacted" onclick="reveal(this)">长着你的脸</span>。它们闭着眼睛，像是在沉睡。</p>
+    <p>"来，包一个。"妈妈递给你面皮。她的手指有<span style="color:var(--blood)">六根</span>，但你假装没看见。你注意到她包的饺子在<span class="whisper">呼吸</span>。</p>`,
+    rule:'规则六：必须吃掉至少一个"自己"包的饺子',
+    choices:[
+      {
+        text:'🥟 包饺子并吃掉',
+        desc:'服从',
+        sanity:-15,
+        contamination:15,
+        effect:'你包了一个饺子，它在你手里<span style="color:var(--blood)">睁开了眼睛</span>。你把它放进嘴里，它在你舌尖上<span class="whisper">尖叫</span>，但你咽下去了。妈妈满意地笑了，她的牙齿太多，在灯光下反光。',
+        next:'cleaning'
+      },
+      {
+        text:'🤮 假装生病',
+        desc:'逃避',
+        sanity:-10,
+        contamination:25,
+        effect:'你说你不舒服。妈妈的脸裂开了，从裂缝里看到<span style="color:var(--blood)">另一张脸</span>："你不饿？那你一定是...<span style="color:var(--blood)">吃饱了</span>。"她的目光移向你的肚子，那里传来蠕动感。',
+        danger:true,
+        next:'cleaning'
+      }
+    ]
+  },
+  
+  {
+    id:'cleaning',
+    location:'大扫除·镜子迷宫',
+    visual:'🧹',
+    time:'11:00',
+    desc:`<p>全家动员大扫除。你负责擦镜子。</p>
+    <p>当你擦拭浴室的镜子时，<span style="color:var(--blood)">镜中的你没有跟着动</span>。他站在镜子里，看着你，手里拿着一块染血的抹布。</p>
+    <p class="whisper">镜中的你张开嘴，说出了你正在想的话："我看到你了。"但你的嘴没有动。</p>`,
+    rule:'规则七：擦镜子时必须闭着眼睛',
+    choices:[
+      {
+        text:'👁️ 与镜中对视',
+        desc:'违反规则',
+        sanity:-25,
+        contamination:30,
+        effect:'镜中的你笑了，把手伸出了镜面。那只手是<span style="color:var(--blood)">湿的，冰冷的，有六根手指</span>。它抓住了你的手腕，把你往镜子里拉。你拼命挣脱，但手腕上留下了<span class="whisper">黑色的指印</span>，洗不掉。',
+        danger:true,
+        next:'relative'
+      },
+      {
+        text:'🙈 闭眼擦拭',
+        desc:'遵守规则',
+        sanity:-5,
+        contamination:5,
+        effect:'你闭着眼睛擦完了镜子。当你睁开眼时，镜中的你<span style="color:var(--blood)">背对着你</span>，肩膀在抖动，像是在笑，又像是在哭。',
+        next:'relative'
+      }
+    ]
+  },
+  
+  {
+    id:'relative',
+    location:'客厅·亲戚聚集',
+    visual:'👥',
+    time:'14:00',
+    desc:`<p>亲戚们来了。但你无法数清人数，每次试图计数，数字就会改变。三姑坐在沙发上，她的<span class="redacted" onclick="reveal(this)">眼睛是纽扣做的</span>，线头还挂在脸颊上。</p>
+    <p>二舅在抽烟，烟雾组成了<span style="color:var(--blood)">求救的文字</span>："快逃"，但转瞬即逝，变成了"恭喜发财"。</p>
+    <p class="whisper">"工资多少？"三姑问。她的嘴巴没有动，声音从电视机里传来。电视没有插电，屏幕上是<span style="color:var(--blood)">雪花</span>，雪花中有一张脸。</p>`,
+    rule:'规则八：回答工资时，数字必须是"8"的倍数',
+    choices:[
+      {
+        text:'💬 "月薪八千"',
+        desc:'说谎',
+        sanity:-10,
+        contamination:10,
+        effect:'三姑的纽扣眼睛转动了一下，发出<span style="color:var(--blood)">咔哒</span>声："很好，很好。"你注意到她的影子有<span class="whisper">翅膀</span>，但当你再看时，又恢复正常了。',
+        next:'night2'
+      },
+      {
+        text:'💰 如实回答',
+        desc:'真相',
+        sanity:-30,
+        contamination:35,
+        effect:'你说出真实数字。房间突然安静。所有"人"转向你，他们的脸在<span style="color:var(--blood)">融化</span>："那不是...正确的...答案..."三姑的眼睛掉在了地上，滚到了你的脚边，还在看着你。',
+        danger:true,
+        next:'night2'
+      }
+    ]
+  },
+  
+  // Day -1 (除夕)
+  {
+    id:'night2',
+    location:'深夜·牌局',
+    visual:'🀄',
+    time:'23:00',
+    desc:`<p>又是麻将。这次你看到了<span style="color:var(--blood)">第四个人</span>。</p>
+    <p>他坐在你的位置上，穿着你的衣服，有着你的面孔。当你走近时，他抬起头说："你迟到了，我已经帮你打了<span class="glitch-text" data-text="七圈">七圈</span>。"</p>
+    <p class="whisper">其他三个"亲戚"看着你，等待你做出选择。他们的手放在桌下，但你听到了<span style="color:var(--blood)">刀具碰撞</span>的声音。</p>`,
+    rule:'规则九：不要坐在背对镜子的位置',
+    choices:[
+      {
+        text:'🪑 拉开椅子',
+        desc:'查看座位',
+        sanity:-20,
+        contamination:20,
+        effect:'你看到了椅子背后的镜子。镜子里，<span style="color:var(--blood)">你坐在那个位置上</span>，正在对你招手。现实中的座位是空的，但镜子里坐满了人。',
+        danger:true,
+        next:'newyear'
+      },
+      {
+        text:'🚪 拒绝入座',
+        desc:'离开',
+        sanity:-15,
+        contamination:15,
+        effect:'你转身离开。身后传来<span style="color:var(--blood)">叹息声</span>，还有麻将牌倒塌的声音，像是骨头断裂。"明年见，"他们说，"明年你一定要来。"',
+        next:'newyear'
+      }
+    ]
+  },
+  
+  {
+    id:'newyear',
+    location:'除夕·祭祖',
+    visual:'🕯️',
+    time:'00:00',
+    desc:`<p>祖先的照片挂在墙上。但你发现<span class="redacted" onclick="reveal(this)">最中间的那张是你的脸</span>，穿着民国的长衫，表情痛苦。</p>
+    <p>爸爸在烧纸钱，火焰是<span style="color:var(--blood)">绿色的</span>。纸灰在空中组成人脸，对着你尖叫，但没有声音。</p>
+    <p class="whisper">"给祖先磕头。"爸爸说。他的后脑勺有<span style="color:var(--blood)">另一张脸</span>，正在哭泣，嘴唇蠕动着说着什么。你仔细看，是在说：<span style="color:var(--blood)">"救救我"</span>。</p>`,
+    rule:'规则十：磕头时额头必须碰到地面，否则"他们"会以为你在邀请',
+    choices:[
+      {
+        text:'🙇 标准磕头',
+        desc:'完美执行',
+        sanity:-15,
+        contamination:15,
+        effect:'你的额头碰到冰冷的地面。在那瞬间，你感觉到有<span style="color:var(--blood)">手从地下伸出来</span>，摸了摸你的头。那只手有六根手指，和你妈妈的一样。',
+        next:'dinner'
+      },
+      {
+        text:'😐 敷衍了事',
+        desc:'仪式失败',
+        sanity:-40,
+        contamination:50,
+        effect:'你没有完全跪下。祖先的照片全部转过头来看着你，<span style="color:var(--blood)">包括中间那张你的脸</span>。地面开始渗血，血里浮出<span class="whisper">指甲</span>。爸爸的后脑勺笑了，那张哭泣的脸变成了笑脸。',
+        danger:true,
+        next:'dinner'
+      }
+    ]
+  },
+  
+  {
+    id:'dinner',
+    location:'年夜饭·无尽餐桌',
+    visual:'🍖',
+    time:'13:00',
+    desc:`<p>圆桌没有尽头。你坐在中间，两边是无限的"亲戚"，延伸到黑暗中。他们的脸在烛光下<span style="color:var(--blood)">融化</span>，又在瞬间恢复。</p>
+    <p>菜肴在<span class="redacted" onclick="reveal(this)">蠕动</span>。鱼睁着眼睛看着你，嘴在动，说着你<span style="color:var(--blood)">童年最羞耻的秘密</span>，那些你从未告诉过任何人的事情。</p>
+    <p class="whisper">"吃啊，"妈妈说，"这是你爱吃的。"她端上来一盘<span style="color:var(--blood)">手指</span>，其中一根戴着你的戒指，还有你的胎记。</p>`,
+    rule:'最终规则：必须吃完碗里的所有食物，不能剩饭',
+    choices:[
+      {
+        text:'🍖 吃掉"食物"',
+        desc:'同化',
+        sanity:-50,
+        contamination:40,
+        effect:'你吃下去了。味道很熟悉，像是<span style="color:var(--blood)">家的味道</span>。当你看向镜子，发现你的手指少了一根，但伤口已经愈合，仿佛从未存在。妈妈笑着说："好吃吗？是你<span class="whisper">爸爸</span>做的。"',
+        danger:true,
+        next:'truth'
+      },
+      {
+        text:'🤮 拒绝进食',
+        desc:'暴露',
+        sanity:-30,
+        contamination:60,
+        effect:'餐桌突然安静。所有"人"放下筷子，头同时歪向一边："原来...<span style="color:var(--blood)">你发现了</span>。"他们的脸开始脱落，露出下面的...<span style="color:var(--blood)">你的脸</span>。无数个你，在对你微笑。',
+        danger:true,
+        next:'truth'
+      }
+    ]
+  },
+  
+  {
+    id:'truth',
+    location:'真相·列车',
+    visual:'🚂',
+    time:'00:00',
+    desc:`<p>春晚倒计时：10、9、8...</p>
+    <p>但数字在<span style="color:var(--blood)">倒流</span>。7、8、9...时间正在回退。你意识到你从未离开过火车站。</p>
+    <p>这七天一直在<span class="redacted" onclick="reveal(this)">同一趟列车上</span>，窗外的景色是循环播放的录像带。<span class="whisper">乘务员在收集车票，而你的票已经过期<span class="glitch-text" data-text="七年">七年</span>了。</span></p>
+    <p style="color:var(--blood);font-size:1.2em;margin-top:20px;">你终于理解了。你不是在回家。你是在<span style="font-weight:bold;">循环</span>。</p>`,
+    rule:'真相：当钟声敲响时，你必须选择相信什么',
+    choices:[
+      {
+        text:'🚂 接受真相',
+        desc:'觉醒',
+        sanity:-100,
+        contamination:100,
+        effect:'你站起来，撕开"父母"的脸，下面是乘务员制服。"我要下车。"你说。列车紧急制动，你跳进了雪地里。远处，另一辆K-2025次列车正在驶来，车窗里，有无数张<span style="color:var(--blood)">你的脸</span>。',
+        ending:'awaken'
+      },
+      {
+        text:'🎭 继续扮演',
+        desc:'永恒',
+        sanity:-100,
+        contamination:0,
+        effect:'你选择忘记。钟声敲响，你微笑着说"新年快乐"。第八天，你再次拖着行李，站在家门口。门开了。妈妈站在门口，她的脖子比平时长了一些...<span style="color:var(--blood)">欢迎回家</span>。',
+        ending:'eternal'
+      }
+    ]
+  }
+];
+
+// ================== 初始化函数 ==================
+function finishBoot(){
+  AudioSys.init();
+  document.getElementById('boot-sequence').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('main-menu').classList.add('active');
+  }, 500);
+}
+
+function startGame(){
+  AudioSys.playClick();
+  document.getElementById('main-menu').classList.remove('active');
+  document.getElementById('game-ui').classList.add('active');
+  loadScene();
+}
+
+function showRulebook(){
+  AudioSys.playClick();
+  document.getElementById('rulebook-modal').classList.add('active');
+}
+
+function closeRulebook(){
+  AudioSys.playClick();
+  document.getElementById('rulebook-modal').classList.remove('active');
+}
+
+function showEndings(){
+  AudioSys.playClick();
+  const endings = JSON.parse(localStorage.getItem('sf_endings_v3') || '[]');
+  const allEndings = [
+    {name:'认知崩溃', desc:'你成为了"他们"的一员'},
+    {name:'残酷觉醒', desc:'你逃出了列车，但循环仍在继续'},
+    {name:'永恒轮回', desc:'你选择了遗忘，永远困在春节里'},
+    {name:'虚假幸存', desc:'你熬过了七天，但记忆被篡改'},
+    {name:'完全同化', desc:'你成为了家族的一部分，永不分离'}
+  ];
+  
+  let text = '【结局档案】\n\n';
+  allEndings.forEach((e, i) => {
+    const unlocked = endings.includes(e.name);
+    text += `${unlocked ? '✓' : '□'} ${e.name}\n`;
+    if(unlocked) text += `  ${e.desc}\n\n`;
+    else text += `  [未解锁]\n\n`;
+  });
+  
+  alert(text);
+}
+
+// ================== 核心游戏逻辑 ==================
+function loadScene(){
+  const scene = Scenes[State.sceneIndex];
+  if(!scene) return showEnding('break');
+  
+  // 更新状态栏
+  document.getElementById('location-text').textContent = scene.location;
+  document.getElementById('time-text').textContent = scene.time;
+  document.getElementById('active-rule').textContent = scene.rule;
+  document.getElementById('rule-board').classList.add('active');
+  
+  // 更新视觉
+  const visual = document.getElementById('visual-content');
+  visual.textContent = scene.visual;
+  visual.classList.remove('glitch');
+  
+  // 更新描述
+  document.getElementById('scene-desc').innerHTML = scene.desc;
+  document.getElementById('scene-desc').style.display = 'block';
+  
+  // 更新规则提示
+  const ruleAlert = document.getElementById('rule-alert');
+  const ruleNum = scene.rule.match(/规则[一二三四五六七八九十]+/) || ['规则'];
+  ruleAlert.querySelector('.rule-number').textContent = ruleNum[0];
+  ruleAlert.querySelector('.rule-content').textContent = scene.rule.replace(/规则[一二三四五六七八九十]+[：:]/, '');
+  ruleAlert.classList.add('active');
+  
+  // 隐藏结果展示
+  document.getElementById('result-display').classList.remove('active');
+  
+  // 更新选择按钮
+  const c1 = document.getElementById('choice-0');
+  const c2 = document.getElementById('choice-1');
+  const choicesContainer = document.getElementById('choices-container');
+  
+  choicesContainer.style.display = 'grid';
+  c1.style.display = 'block';
+  c2.style.display = 'block';
+  
+  c1.className = 'choice-card ' + (scene.choices[0].danger ? '' : '');
+  c1.innerHTML = `
+    <span class="choice-icon">${scene.choices[0].text.split(' ')[0]}</span>
+    <div class="choice-title">${scene.choices[0].text.split(' ').slice(1).join(' ')}</div>
+    <div class="choice-consequence">
+      <span class="stat">${scene.choices[0].desc}</span><br>
+      <span class="stat ${scene.choices[0].sanity < 0 ? 'negative' : 'positive'}">SAN${scene.choices[0].sanity > 0 ? '+' : ''}${scene.choices[0].sanity}</span>
+      <span class="stat negative">污染+${scene.choices[0].contamination}%</span>
+    </div>
+  `;
+  c1.onclick = () => makeChoice(0);
+  
+  c2.className = 'choice-card ' + (scene.choices[1].danger ? 'danger' : '');
+  c2.innerHTML = `
+    <span class="choice-icon">${scene.choices[1].text.split(' ')[0]}</span>
+    <div class="choice-title">${scene.choices[1].text.split(' ').slice(1).join(' ')}</div>
+    <div class="choice-consequence">
+      <span class="stat">${scene.choices[1].desc}</span><br>
+      <span class="stat ${scene.choices[1].sanity < 0 ? 'negative' : 'positive'}">SAN${scene.choices[1].sanity > 0 ? '+' : ''}${scene.choices[1].sanity}</span>
+      <span class="stat negative">污染+${scene.choices[1].contamination}%</span>
+    </div>
+  `;
+  c2.onclick = () => makeChoice(1);
+  
+  // 更新污染视觉效果
+  updateContaminationVisuals();
+  
+  // 播放场景音效
+  if(State.contamination > 50) AudioSys.playContamination();
+}
+
+function reveal(element){
+  element.classList.add('revealed');
+  AudioSys.playClick();
+}
+
+function makeChoice(choiceIndex){
+  const scene = Scenes[State.sceneIndex];
+  const choice = scene.choices[choiceIndex];
+  
+  // 播放音效
+  if(choice.danger) {
+    AudioSys.playDanger();
+    createBloodDrops();
+    document.getElementById('visual-content').classList.add('glitch');
+  } else {
+    AudioSys.playClick();
+  }
+  
+  // 应用状态变化
+  const oldSanity = State.sanity;
+  State.sanity = Math.max(0, Math.min(100, State.sanity + choice.sanity));
+  State.contamination = Math.max(0, Math.min(100, State.contamination + choice.contamination));
+  
+  // 记录历史
+  State.history.push({
+    scene: scene.id,
+    choice: choiceIndex,
+    sanity: State.sanity,
+    contamination: State.contamination
+  });
+  
+  // 显示结果
+  const resultDisplay = document.getElementById('result-display');
+  resultDisplay.innerHTML = `
+    <div class="result-action">> 执行动作：${choice.text}</div>
+    <div class="result-text">${choice.effect}</div>
+    <div class="result-stats">
+      <span class="stat ${choice.sanity < 0 ? 'negative' : 'positive'}">
+        ${choice.sanity < 0 ? '😵' : '🧠'} SAN ${choice.sanity > 0 ? '+' : ''}${choice.sanity}
+      </span>
+      <span class="stat negative">
+        🔴 污染 +${choice.contamination}%
+      </span>
+      ${choice.danger ? '<span class="stat negative">⚠️ 危险行为 detected</span>' : ''}
+    </div>
+  `;
+  resultDisplay.classList.add('active');
+  
+  // 隐藏选择和描述
+  document.getElementById('scene-desc').style.display = 'none';
+  document.getElementById('rule-alert').classList.remove('active');
+  document.getElementById('choices-container').style.display = 'none';
+  
+  // 更新状态显示
+  updateStats();
+  
+  // 检查特殊状态
+  if(State.sanity < 30 && oldSanity >= 30) {
+    AudioSys.playHeartbeat();
+  }
+  
+  // 延迟进入下一场景
+  setTimeout(() => {
+    // 检查结局
+    if(choice.ending) {
+      showEnding(choice.ending);
+      return;
+    }
+    
+    if(State.sanity <= 0) {
+      showEnding('insane');
+      return;
+    }
+    
+    if(State.contamination >= 100) {
+      showEnding('corrupted');
+      return;
+    }
+    
+    // 进入下一场景
+    State.sceneIndex++;
+    if(scene.choices[choiceIndex].next) {
+      // 寻找下一个场景
+      const nextIndex = Scenes.findIndex(s => s.id === scene.choices[choiceIndex].next);
+      if(nextIndex !== -1) State.sceneIndex = nextIndex;
+    }
+    
+    // 更新时间
+    State.hour += 4;
+    if(State.hour >= 24) {
+      State.hour = 8;
+      State.day++;
+    }
+    
+    loadScene();
+  }, 4000);
+}
+
+function updateStats(){
+  const sanityDisplay = document.getElementById('sanity-display');
+  const sanityBar = document.getElementById('sanity-bar');
+  const contDisplay = document.getElementById('contamination-display');
+  const contBar = document.getElementById('contamination-bar');
+  const timeDisplay = document.getElementById('time-display');
+  
+  sanityDisplay.textContent = State.sanity;
+  sanityBar.style.width = State.sanity + '%';
+  sanityBar.style.background = State.sanity < 30 ? '#f00' : State.sanity < 60 ? '#ff0' : '#0f0';
+  
+  if(State.sanity < 30) sanityDisplay.classList.add('danger');
+  else if(State.sanity < 60) sanityDisplay.classList.add('warning');
+  else sanityDisplay.classList.remove('danger', 'warning');
+  
+  contDisplay.textContent = State.contamination + '%';
+  contBar.style.width = State.contamination + '%';
+  
+  if(State.contamination > 80) contDisplay.classList.add('high');
+  
+  const dayStr = State.day > 0 ? `D+${State.day}` : `D${State.day}`;
+  timeDisplay.textContent = `${dayStr} ${String(State.hour).padStart(2,'0')}:00`;
+}
+
+function updateContaminationVisuals(){
+  const layer = document.getElementById('perception-layer');
+  const overlay = document.getElementById('madness-overlay');
+  
+  layer.className = '';
+  
+  if(State.contamination > 30) layer.classList.add('level1');
+  if(State.contamination > 60) layer.classList.add('level2');
+  if(State.contamination > 85) {
+    layer.classList.add('level3');
+    overlay.classList.add('active');
+  } else {
+    overlay.classList.remove('active');
+  }
+}
+
+function createBloodDrops(){
+  for(let i=0; i<8; i++){
+    setTimeout(() => {
+      const drop = document.createElement('div');
+      drop.className = 'blood-drop';
+      drop.textContent = ['💧','🩸','💀','👁️'][Math.floor(Math.random()*4)];
+      drop.style.left = Math.random() * window.innerWidth + 'px';
+      drop.style.top = '-50px';
+      drop.style.fontSize = (Math.random() * 20 + 20) + 'px';
+      drop.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      document.body.appendChild(drop);
+      setTimeout(() => drop.remove(), 4000);
+    }, i * 100);
+  }
+}
+
+// ================== 结局系统 ==================
+function showEnding(type){
+  const screen = document.getElementById('ending-screen');
+  const endings = {
+    'awaken': {
+      code: 'TRUTH_REVEALED',
+      icon: '👁️',
+      title: '残酷觉醒',
+      desc: `你终于撕开了帷幕。<br><br>
+      没有什么春节，没有什么家人。<br>
+      你已经在<span style="color:var(--blood)">K-2025次列车</span>上待了<span class="glitch-text" data-text="七年">七年</span>。<br>
+      那些"亲戚"是<span style="color:var(--blood)">乘务员</span>，他们在收集<span style="color:var(--blood)">过期的车票</span>。<br>
+      你跳出了列车，摔在雪地里。<br><br>
+      远处，另一辆列车正在驶来。<br>
+      车窗里，有无数张<span class="reveal">你的脸</span>。`,
+      color: 'var(--blood)'
+    },
+    'eternal': {
+      code: 'ETERNAL_LOOP',
+      icon: '♾️',
+      title: '永恒轮回',
+      desc: `你成为了列车的一部分。<br><br>
+      现在，你坐在餐桌前，对着新来的人微笑。<br>
+      你的脸很僵硬，因为<span style="color:var(--blood)">这不是你的脸</span>。<br>
+      你拿起筷子，夹起一块肉，放进嘴里。<br><br>
+      味道很熟悉。<br>
+      就像...<span class="reveal">家的味道</span>。`,
+      color: '#666'
+    },
+    'insane': {
+      code: 'SANITY_ZERO',
+      icon: '🌀',
+      title: '认知崩溃',
+      desc: `你看到了<span style="color:var(--blood)">太多</span>。<br><br>
+      现在，你蜷缩在床底下，等待着下一个"你"的到来。<br>
+      你已经等了<span class="glitch-text" data-text="七年">七年</span>。<br>
+      门开了。脚步声靠近。<br>
+      你伸出手，六根手指在黑暗中蠕动：<br><br>
+      <span style="color:var(--blood)">"你终于来接替我了？"</span>`,
+      color: '#f00'
+    },
+    'corrupted': {
+      code: 'TOTAL_ASSIMILATION',
+      icon: '👨‍👩‍👧',
+      title: '完全同化',
+      desc: `你不再区分了。<br><br>
+      妈妈，爸爸，三姑，二舅。<br>
+      他们的脸就是你的脸。<br>
+      你的脸就是<span style="color:var(--blood)">所有人的脸</span>。<br><br>
+      你们围坐在餐桌前，<br>
+      吃着<span class="reveal">永远吃不完的年夜饭</span>，<br>
+      说着<span class="reveal">永远说不完的吉祥话</span>。<br><br>
+      春节快乐。<span style="color:var(--blood)">永远快乐</span>。`,
+      color: 'var(--gold)'
+    },
+    'break': {
+      code: 'SYSTEM_ERROR',
+      icon: '💀',
+      title: '系统崩溃',
+      desc: `现实锚点丢失。<br><br>
+      你既在列车上，又在餐桌前。<br>
+      你既是乘客，又是食物。<br>
+      你既是儿子，又是<span style="color:var(--blood)">父亲</span>。<br><br>
+      时间线收束。<br>
+      所有可能性同时发生。<br><br>
+      <span style="font-size:0.8em;color:#444;">[错误：人类无法处理该信息]</span>`,
+      color: '#444'
+    }
+  };
+  
+  const end = endings[type] || endings['break'];
+  
+  document.getElementById('end-code').textContent = end.code;
+  document.getElementById('end-icon').textContent = end.icon;
+  document.getElementById('end-title').textContent = end.title;
+  document.getElementById('end-title').style.color = end.color;
+  document.getElementById('end-title').style.textShadow = `0 0 20px ${end.color}`;
+  document.getElementById('end-desc').innerHTML = end.desc;
+  
+  document.getElementById('end-sanity').textContent = State.sanity;
+  document.getElementById('end-contamination').textContent = State.contamination + '%';
+  document.getElementById('end-days').textContent = Math.abs(State.day) + 3;
+  
+  // 保存结局
+  if(!State.endings.includes(end.title)){
+    State.endings.push(end.title);
+    localStorage.setItem('sf_endings_v3', JSON.stringify(State.endings));
+  }
+  
+  // 播放结局音效
+  AudioSys.playDanger();
+  setTimeout(() => AudioSys.playContamination(), 500);
+  
+  screen.classList.add('active');
+  document.getElementById('game-ui').classList.remove('active');
+}
+
+// 启动
+updateStats();
+</script>
+</body>
+</html>
